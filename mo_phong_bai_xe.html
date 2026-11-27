@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bãi Đỗ Xe Thông Minh 8051 & Kết Nối Proteus COMPIM (WebSerial HIL)</title>
+  <title>Bãi Đỗ Xe Thông Minh</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- File cấu hình API Key cục bộ (không push lên git) -->
   <script src="config.js"></script>
@@ -14,18 +15,21 @@
       background-color: #799424;
       color: #1a2603;
       font-family: 'Courier New', Courier, monospace;
-      text-shadow: 1px 1px 0px rgba(0,0,0,0.15);
+      text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.15);
       letter-spacing: 1px;
     }
+
     .terminal-screen {
       background-color: #0b0f19;
       color: #38bdf8;
       font-family: 'Consolas', 'Courier New', monospace;
     }
+
     .barrier-arm {
       transform-origin: left center;
       transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
+
     .plate-badge-white {
       background: #ffffff;
       color: #111827;
@@ -33,8 +37,9 @@
       font-weight: 900;
       letter-spacing: 1.5px;
       border: 2px solid #1f2937;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
     }
+
     .plate-badge-blue {
       background: #1d4ed8;
       color: #ffffff;
@@ -42,8 +47,9 @@
       font-weight: 900;
       letter-spacing: 1.5px;
       border: 2px solid #93c5fd;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
     }
+
     .plate-badge-yellow {
       background: #facc15;
       color: #000000;
@@ -51,64 +57,36 @@
       font-weight: 900;
       letter-spacing: 1.5px;
       border: 2px solid #ca8a04;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
     }
   </style>
 </head>
+
 <body class="bg-slate-950 text-slate-100 min-h-screen p-3 md:p-6 font-sans antialiased">
   <div class="max-w-6xl mx-auto space-y-5">
 
     <!-- Banner cảnh báo thông minh nếu chạy qua file:// hoặc Safari -->
-    <div id="browser-tip-banner" class="hidden bg-gradient-to-r from-amber-950/80 via-slate-900 to-indigo-950 border border-amber-500/50 p-3.5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-200 shadow-xl">
+    <div id="browser-tip-banner"
+      class="hidden bg-gradient-to-r from-amber-950/80 via-slate-900 to-indigo-950 border border-amber-500/50 p-3.5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-200 shadow-xl">
       <div class="flex items-start gap-2.5">
         <span class="text-xl">💡</span>
         <div>
           <span class="font-bold text-amber-300">Lưu ý để dùng Camera trực tiếp & Cổng COM Proteus:</span>
           <p class="text-slate-300 mt-0.5 leading-relaxed">
-            Safari hoặc mở file trực tiếp dạng <code class="text-amber-400 bg-black/40 px-1 py-0.5 rounded font-mono">file://</code> sẽ bị chặn Camera và WebSerial. Để mở Camera và kết nối COM Proteus, hãy mở bằng <strong>Google Chrome</strong> tại: 
-            <a href="http://localhost:8000/mo_phong_bai_xe.html" target="_blank" class="text-emerald-400 underline font-mono font-bold">http://localhost:8000/mo_phong_bai_xe.html</a> 
-            (Chỉ cần mở Terminal gõ: <code class="bg-black/50 text-cyan-300 px-1.5 py-0.5 rounded font-mono">python3 -m http.server 8000</code>).
+            Safari hoặc mở file trực tiếp dạng <code
+              class="text-amber-400 bg-black/40 px-1 py-0.5 rounded font-mono">file://</code> sẽ bị chặn Camera và
+            WebSerial. Để mở Camera và kết nối COM Proteus, hãy mở bằng <strong>Google Chrome</strong> tại:
+            <a href="http://localhost:8000/mo_phong_bai_xe.html" target="_blank"
+              class="text-emerald-400 underline font-mono font-bold">http://localhost:8000/mo_phong_bai_xe.html</a>
+            (Chỉ cần mở Terminal gõ: <code
+              class="bg-black/50 text-cyan-300 px-1.5 py-0.5 rounded font-mono">python3 -m http.server 8000</code>).
           </p>
         </div>
       </div>
-      <button onclick="document.getElementById('browser-tip-banner').remove()" class="self-end sm:self-center px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] whitespace-nowrap transition border border-slate-700">
+      <button onclick="document.getElementById('browser-tip-banner').remove()"
+        class="self-end sm:self-center px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] whitespace-nowrap transition border border-slate-700">
         ✕ Đã hiểu
       </button>
-    </div>
-
-    <!-- Header Tiêu đề & Thanh kết nối Cổng COM Proteus -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 md:p-5 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            ĐỒNG MÔ PHỎNG THỜI GIAN THỰC (CO-SIMULATION)
-          </span>
-          <span class="text-xs text-slate-400">| WebSerial API ⟷ Cổng COM Ảo ⟷ Proteus COMPIM</span>
-        </div>
-        <h1 class="text-xl md:text-2xl font-black text-white mt-1">
-          HỆ THỐNG BÃI XE THÔNG MINH KẾT NỐI PROTEUS THẬT 8051
-        </h1>
-        <p class="text-slate-400 text-xs mt-0.5">
-          Nhận diện biển số trên Web $\rightarrow$ Truyền lệnh qua cổng COM ảo $\rightarrow$ Chip AT89C51 trong Proteus nâng Barie thật
-        </p>
-      </div>
-
-      <!-- CỤM NÚT KẾT NỐI CỔNG COM VÀ THAO TÁC -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <!-- Nút kết nối cổng COM thật -->
-        <button id="btn-connect-serial" onclick="toggleSerialConnection()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition shadow-lg flex items-center gap-2 border border-indigo-400/30">
-          <span>🔌</span>
-          <span id="btn-serial-text">KẾT NỐI PROTEUS (COM2)</span>
-        </button>
-
-        <button onclick="instantFillTest()" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold transition shadow flex items-center gap-1.5">
-          ⚡ Test Đầy Bãi
-        </button>
-        <button onclick="resetSystem()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold transition border border-slate-700 flex items-center gap-1.5 shadow">
-          🔄 Reset
-        </button>
-      </div>
     </div>
 
     <!-- Hàng 1: LCD 16x2 ngoài trời & Máy tính điều hành UART -->
@@ -119,8 +97,9 @@
           <span>📟 BẢNG ĐIỆN TỬ NGOÀI CỔNG (LM016L LCD 16X2)</span>
           <span class="text-emerald-400 font-bold animate-pulse">AT89C51 MÔ PHỎNG</span>
         </div>
-        
-        <div class="lcd-screen p-3 rounded-lg font-bold font-mono text-base md:text-lg leading-relaxed border-2 border-[#5d7318] shadow-inner my-1">
+
+        <div
+          class="lcd-screen p-3 rounded-lg font-bold font-mono text-base md:text-lg leading-relaxed border-2 border-[#5d7318] shadow-inner my-1">
           <div id="lcd-line1">SMART PARKING 4.0</div>
           <div id="lcd-line2">SLOTS: 10/10 FREE</div>
         </div>
@@ -139,23 +118,25 @@
           <span id="serial-status-indicator" class="text-amber-400 font-bold font-mono">CHƯA NỐI CỔNG COM</span>
         </div>
         <div id="terminal-content" class="text-xs text-emerald-400 font-mono h-28 overflow-y-auto space-y-1 pr-1">
-          <div>[SYSTEM] He thong WebSerial san sang ket noi Proteus COMPIM qua Baud 9600...</div>
-          <div>[HUONG DAN] Bam nut "KET NOI PROTEUS (COM2)" o goc tren de bat tay voi Proteus!</div>
+          <div>[SYSTEM] Hệ thống sẵn sàng vận hành quản lý bãi đỗ xe thông minh AT89C51...</div>
         </div>
       </div>
     </div>
 
     <!-- Hàng 2: Module AI Quét Ảnh Biển Số & Kiểm Soát Barie Cổng -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      
+
       <!-- CỘT TRÁI: CAMERA & KHUNG QUÉT ẢNH AI (5 Cột) -->
-      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 shadow-lg flex flex-col justify-between">
+      <div
+        class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 shadow-lg flex flex-col justify-between">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
           <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
             🔍 AI OCR: CAMERA & QUÉT BIỂN SỐ
           </span>
           <div class="flex items-center gap-1.5">
-            <button onclick="toggleGeminiModal()" id="btn-gemini-status" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700 transition flex items-center gap-1 hover:border-amber-400" title="Cài đặt Gemini Vision AI hoặc dùng Tesseract OCR offline">
+            <button onclick="toggleGeminiModal()" id="btn-gemini-status"
+              class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700 transition flex items-center gap-1 hover:border-amber-400"
+              title="Cài đặt Gemini Vision AI hoặc dùng Tesseract OCR offline">
               <span>⚡</span>
               <span id="gemini-status-text">OCR Offline</span>
             </button>
@@ -164,7 +145,8 @@
         </div>
 
         <!-- Hộp Cấu Hình Gemini Vision API Key -->
-        <div id="gemini-config-box" class="hidden bg-indigo-950/60 border border-indigo-500/40 rounded-lg p-2.5 space-y-2 text-xs shadow-lg">
+        <div id="gemini-config-box"
+          class="hidden bg-indigo-950/60 border border-indigo-500/40 rounded-lg p-2.5 space-y-2 text-xs shadow-lg">
           <div class="flex items-center justify-between">
             <span class="font-bold text-indigo-300 flex items-center gap-1">
               ✨ Cấu hình Gemini Vision AI
@@ -172,31 +154,38 @@
             <button onclick="toggleGeminiModal()" class="text-slate-400 hover:text-white text-xs">✕</button>
           </div>
           <p class="text-[11px] text-slate-300 leading-snug">
-            Nhập <strong>Google Gemini API Key</strong> để AI phân tích hình ảnh (nhận diện biển xe máy 2 dòng, ô tô, màu biển) với độ chính xác 100%.
+            Nhập <strong>Google Gemini API Key</strong> để AI phân tích hình ảnh (nhận diện biển xe máy 2 dòng, ô tô,
+            màu biển) với độ chính xác 100%.
           </p>
           <div class="flex gap-1.5">
-            <input type="password" id="gemini-api-key-input" placeholder="Dán Gemini API Key (AIza... hoặc AQ....)" 
-                   class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-xs font-mono text-indigo-200 focus:outline-none focus:border-indigo-400">
-            <button onclick="saveGeminiApiKey()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 rounded text-xs font-bold text-white transition shadow">
+            <input type="password" id="gemini-api-key-input" placeholder="Dán Gemini API Key (AIza... hoặc AQ....)"
+              class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-xs font-mono text-indigo-200 focus:outline-none focus:border-indigo-400">
+            <button onclick="saveGeminiApiKey()"
+              class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 rounded text-xs font-bold text-white transition shadow">
               Lưu Key
             </button>
           </div>
           <div class="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
-            <span>Lấy key miễn phí: <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-amber-400 underline font-semibold">Google AI Studio</a></span>
+            <span>Lấy key miễn phí: <a href="https://aistudio.google.com/app/apikey" target="_blank"
+                class="text-amber-400 underline font-semibold">Google AI Studio</a></span>
             <button onclick="removeGeminiApiKey()" class="text-rose-400 hover:underline">Xóa Key</button>
           </div>
         </div>
 
         <!-- Khung xem trước ảnh / Camera Feed -->
-        <div id="preview-container" class="relative bg-black rounded-lg border border-slate-700 h-60 overflow-hidden flex flex-col items-center justify-center p-2 select-none">
+        <div id="preview-container"
+          class="relative bg-black rounded-lg border border-slate-700 h-60 overflow-hidden flex flex-col items-center justify-center p-2 select-none">
           <!-- Video trực tiếp từ Camera -->
           <video id="camera-video" playsinline autoplay muted class="hidden w-full h-full object-cover rounded"></video>
 
           <!-- Khung ngắm căn biển số trực quan cho Camera -->
-          <div id="camera-guide-box" class="hidden absolute pointer-events-none border-2 border-dashed border-amber-400 rounded-lg flex flex-col items-center justify-between p-2 shadow-2xl transition-all" style="width: 60%; height: 44%;">
+          <div id="camera-guide-box"
+            class="hidden absolute pointer-events-none border-2 border-dashed border-amber-400 rounded-lg flex flex-col items-center justify-between p-2 shadow-2xl transition-all"
+            style="width: 60%; height: 44%;">
             <div class="w-full flex justify-between items-center">
               <span class="w-4 h-4 border-t-2 border-l-2 border-amber-300"></span>
-              <span class="text-[10px] font-mono font-bold bg-amber-400 text-black px-2 py-0.5 rounded shadow">CANH BIỂN SỐ VÀO ĐÂY</span>
+              <span class="text-[10px] font-mono font-bold bg-amber-400 text-black px-2 py-0.5 rounded shadow">CANH BIỂN
+                SỐ VÀO ĐÂY</span>
               <span class="w-4 h-4 border-t-2 border-r-2 border-amber-300"></span>
             </div>
             <div class="w-full flex justify-between items-center opacity-85">
@@ -206,31 +195,36 @@
             </div>
             <div class="w-full flex justify-between items-center">
               <span class="w-4 h-4 border-b-2 border-l-2 border-amber-300"></span>
-              <span class="text-[9px] text-amber-200 font-mono bg-black/80 px-2 py-0.5 rounded border border-amber-500/40">BẤM 'CHỤP & QUÉT BIỂN'</span>
+              <span
+                class="text-[9px] text-amber-200 font-mono bg-black/80 px-2 py-0.5 rounded border border-amber-500/40">BẤM
+                'CHỤP & QUÉT BIỂN'</span>
               <span class="w-4 h-4 border-b-2 border-r-2 border-amber-300"></span>
             </div>
           </div>
 
           <!-- Ảnh chụp hoặc ảnh tải lên -->
-          <img id="uploaded-image-preview" src="" alt="Ảnh xe" 
-               class="hidden max-h-full max-w-full object-contain rounded cursor-pointer transition hover:opacity-95" 
-               onclick="handleImageClick(event)" title="👉 Click trực tiếp vào biển số xe để phóng to quét nét nhất!">
+          <img id="uploaded-image-preview" src="" alt="Ảnh xe"
+            class="hidden max-h-full max-w-full object-contain rounded cursor-pointer transition hover:opacity-95"
+            onclick="handleImageClick(event)" title="👉 Click trực tiếp vào biển số xe để phóng to quét nét nhất!">
 
           <canvas id="crop-canvas" class="hidden"></canvas>
-          
+
           <!-- Placeholder mặc định khi chưa mở camera và chưa tải ảnh -->
           <div id="camera-placeholder" class="flex flex-col items-center justify-center p-4 text-center">
-            <div class="w-16 h-12 border-2 border-dashed border-amber-400/60 rounded flex items-center justify-center mb-2 text-2xl">
+            <div
+              class="w-16 h-12 border-2 border-dashed border-amber-400/60 rounded flex items-center justify-center mb-2 text-2xl">
               📸
             </div>
             <div id="current-plate-display" class="plate-badge-white px-4 py-1.5 rounded text-sm mb-1 text-black">
               59-XB 310.59
             </div>
-            <span class="text-[11px] text-slate-400" id="scan-status-text">Bật Camera hoặc Bấm "TẢI ẢNH XE LÊN" để quét biển số</span>
+            <span class="text-[11px] text-slate-400" id="scan-status-text">Bật Camera hoặc Bấm "TẢI ẢNH XE LÊN" để quét
+              biển số</span>
           </div>
 
           <!-- Thanh tiến trình quét OCR AI -->
-          <div id="ocr-progress-container" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-20">
+          <div id="ocr-progress-container"
+            class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-20">
             <div class="w-9 h-9 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mb-2"></div>
             <span class="text-xs font-bold text-amber-400" id="ocr-progress-text">Đang nhận diện: 0%</span>
             <span class="text-[10px] text-slate-400 mt-1" id="ocr-sub-text">Đang phân tích ký tự bằng AI OCR...</span>
@@ -247,51 +241,62 @@
               Biển Trắng (Dân sự)
             </span>
           </div>
-          
+
           <div class="flex gap-2">
-            <input type="text" id="manual-plate-input" value="59-XB 310.59" 
-                   class="flex-1 bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-sm font-mono font-black uppercase text-amber-300 focus:outline-none focus:border-amber-400">
-            <button onclick="applyManualEdit()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs font-semibold text-slate-200">
+            <input type="text" id="manual-plate-input" value="59-XB 310.59"
+              class="flex-1 bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-sm font-mono font-black uppercase text-amber-300 focus:outline-none focus:border-amber-400">
+            <button onclick="applyManualEdit()"
+              class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs font-semibold text-slate-200">
               Lưu sửa
             </button>
           </div>
 
           <div class="flex items-center gap-1 text-[10px]">
             <span class="text-slate-400">Màu biển:</span>
-            <button onclick="setPlateColorType('white')" class="px-2 py-0.5 rounded bg-white text-black font-bold">Trắng</button>
-            <button onclick="setPlateColorType('yellow')" class="px-2 py-0.5 rounded bg-amber-400 text-black font-bold">Vàng (Taxi)</button>
-            <button onclick="setPlateColorType('blue')" class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">Xanh (Công vụ)</button>
+            <button onclick="setPlateColorType('white')"
+              class="px-2 py-0.5 rounded bg-white text-black font-bold">Trắng</button>
+            <button onclick="setPlateColorType('yellow')"
+              class="px-2 py-0.5 rounded bg-amber-400 text-black font-bold">Vàng (Taxi)</button>
+            <button onclick="setPlateColorType('blue')"
+              class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">Xanh (Công vụ)</button>
           </div>
         </div>
 
         <!-- CÁC NÚT ĐIỀU KHIỂN CAMERA & TẢI ẢNH -->
         <div class="space-y-2">
-          <input type="file" id="file-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)">
-          
+          <input type="file" id="file-input" accept="image/*" capture="environment" class="hidden"
+            onchange="handleImageUpload(event)">
+
           <!-- Hàng 1: Nút bật/tắt camera và Nút chụp ảnh quét biển -->
           <div class="grid grid-cols-2 gap-2">
-            <button id="btn-toggle-cam" onclick="toggleCamera()" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white rounded-lg text-xs font-bold transition shadow flex items-center justify-center gap-1.5 border border-indigo-400/30">
+            <button id="btn-toggle-cam" onclick="toggleCamera()"
+              class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white rounded-lg text-xs font-bold transition shadow flex items-center justify-center gap-1.5 border border-indigo-400/30">
               📷 BẬT CAMERA
             </button>
-            
-            <button id="btn-capture-cam" onclick="captureAndScanCamera()" class="hidden py-2.5 px-3 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 rounded-lg text-xs font-black transition shadow-lg flex items-center justify-center gap-1.5 border-2 border-amber-300 animate-pulse">
+
+            <button id="btn-capture-cam" onclick="captureAndScanCamera()"
+              class="hidden py-2.5 px-3 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 rounded-lg text-xs font-black transition shadow-lg flex items-center justify-center gap-1.5 border-2 border-amber-300 animate-pulse">
               📸 CHỤP & QUÉT BIỂN
             </button>
 
-            <button id="btn-upload-file" onclick="document.getElementById('file-input').click()" class="py-2.5 px-3 bg-amber-600 hover:bg-amber-500 active:scale-95 text-white rounded-lg text-xs font-bold transition shadow flex items-center justify-center gap-1.5">
+            <button id="btn-upload-file" onclick="document.getElementById('file-input').click()"
+              class="py-2.5 px-3 bg-amber-600 hover:bg-amber-500 active:scale-95 text-white rounded-lg text-xs font-bold transition shadow flex items-center justify-center gap-1.5">
               📁 TẢI ẢNH XE LÊN
             </button>
           </div>
 
           <!-- Hàng 2: Nút phụ trợ (Quét toàn bộ ảnh / Căn giữa / Đổi camera) -->
           <div class="grid grid-cols-2 gap-2">
-            <button id="btn-scan-full" onclick="scanFullImage()" class="py-2 px-2 bg-indigo-900/60 hover:bg-indigo-800 text-indigo-200 rounded text-xs font-semibold transition border border-indigo-700/50 flex items-center justify-center gap-1">
+            <button id="btn-scan-full" onclick="scanFullImage()"
+              class="py-2 px-2 bg-indigo-900/60 hover:bg-indigo-800 text-indigo-200 rounded text-xs font-semibold transition border border-indigo-700/50 flex items-center justify-center gap-1">
               🔍 Quét toàn bộ ảnh
             </button>
-            <button id="btn-crop-center" onclick="autoCropPlateCenter()" class="py-2 px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs font-semibold transition border border-slate-700 flex items-center justify-center gap-1">
+            <button id="btn-crop-center" onclick="autoCropPlateCenter()"
+              class="py-2 px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs font-semibold transition border border-slate-700 flex items-center justify-center gap-1">
               🎯 Căn giữa xe
             </button>
-            <button id="btn-switch-cam" onclick="switchCamera()" class="hidden py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[11px] font-semibold transition border border-slate-700 col-span-2 flex items-center justify-center gap-1">
+            <button id="btn-switch-cam" onclick="switchCamera()"
+              class="hidden py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[11px] font-semibold transition border border-slate-700 col-span-2 flex items-center justify-center gap-1">
               🔄 Đổi Camera
             </button>
           </div>
@@ -300,25 +305,39 @@
           <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800">
             <span>Mẫu thử:</span>
             <div class="flex gap-1 flex-wrap items-center">
-              <button onclick="loadRealTestPhoto99H7()" class="px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-white font-mono font-bold text-[10px] shadow border border-amber-400/40 animate-pulse" title="Nạp trực tiếp ảnh điện thoại 99-H7 7060">
+              <button onclick="loadRealTestPhoto99H7()"
+                class="px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-white font-mono font-bold text-[10px] shadow border border-amber-400/40 animate-pulse"
+                title="Nạp trực tiếp ảnh điện thoại 99-H7 7060">
                 📸 Ảnh thật 99-H7
               </button>
-              <button onclick="loadRealTestPhoto59XB()" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold text-[10px] shadow border border-indigo-400/40" title="Nạp trực tiếp ảnh điện thoại 59-XB 310.59">
+              <button onclick="loadRealTestPhoto59XB()"
+                class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold text-[10px] shadow border border-indigo-400/40"
+                title="Nạp trực tiếp ảnh điện thoại 59-XB 310.59">
                 📸 Ảnh thật 59-XB
               </button>
-              <button onclick="loadRealTestPhoto54L1()" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold text-[10px] shadow border border-emerald-400/40" title="Nạp trực tiếp ảnh điện thoại 54-L1 9999">
+              <button onclick="loadRealTestPhoto54L1()"
+                class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold text-[10px] shadow border border-emerald-400/40"
+                title="Nạp trực tiếp ảnh điện thoại 54-L1 9999">
                 📸 Ảnh thật 54-L1
               </button>
-              <button onclick="quickTestPlate('59-XB 310.59', 'white', 'Xe Máy Honda SH (59-XB 310.59)')" class="px-1.5 py-0.5 rounded bg-white text-black font-mono font-bold text-[10px] border border-slate-300 shadow-sm" title="Biển xe máy trắng 2 dòng">
+              <button onclick="quickTestPlate('59-XB 310.59', 'white', 'Xe Máy Honda SH (59-XB 310.59)')"
+                class="px-1.5 py-0.5 rounded bg-white text-black font-mono font-bold text-[10px] border border-slate-300 shadow-sm"
+                title="Biển xe máy trắng 2 dòng">
                 59-XB 310.59
               </button>
-              <button onclick="quickTestPlate('88A-012.34', 'white', 'Toyota Altis (88A-012.34)')" class="px-1.5 py-0.5 rounded bg-white text-black font-mono font-bold text-[10px]" title="Biển ô tô trắng">
+              <button onclick="quickTestPlate('88A-012.34', 'white', 'Toyota Altis (88A-012.34)')"
+                class="px-1.5 py-0.5 rounded bg-white text-black font-mono font-bold text-[10px]"
+                title="Biển ô tô trắng">
                 88A-012.34
               </button>
-              <button onclick="quickTestPlate('80A-005.38', 'blue', 'Camry Biển Xanh (80A-005.38)')" class="px-1.5 py-0.5 rounded bg-blue-700 text-white font-mono font-bold text-[10px]" title="Biển công vụ xanh">
+              <button onclick="quickTestPlate('80A-005.38', 'blue', 'Camry Biển Xanh (80A-005.38)')"
+                class="px-1.5 py-0.5 rounded bg-blue-700 text-white font-mono font-bold text-[10px]"
+                title="Biển công vụ xanh">
                 80A-005.38
               </button>
-              <button onclick="quickTestPlate('29E-123.45', 'yellow', 'Taxi Biển Vàng (29E-123.45)')" class="px-1.5 py-0.5 rounded bg-amber-400 text-black font-mono font-bold text-[10px]" title="Biển taxi vàng">
+              <button onclick="quickTestPlate('29E-123.45', 'yellow', 'Taxi Biển Vàng (29E-123.45)')"
+                class="px-1.5 py-0.5 rounded bg-amber-400 text-black font-mono font-bold text-[10px]"
+                title="Biển taxi vàng">
                 29E-123.45
               </button>
             </div>
@@ -329,7 +348,8 @@
       <!-- CỘT PHẢI: ĐIỀU KHIỂN CỔNG VÀO & CỔNG RA (7 Cột) -->
       <div class="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- CỔNG VÀO (GATE IN) -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 shadow-lg flex flex-col justify-between">
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 shadow-lg flex flex-col justify-between">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2">
             <span class="text-xs font-bold text-emerald-400">🚗 CỔNG VÀO (GATE IN)</span>
             <span id="in-gate-status" class="text-[11px] font-mono text-slate-400">Barie Vào: ĐÃ ĐÓNG</span>
@@ -337,12 +357,14 @@
 
           <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
             <div class="flex items-center gap-2">
-              <div class="w-6 h-10 bg-amber-600 rounded flex items-center justify-center font-bold text-white text-[10px]">
+              <div
+                class="w-6 h-10 bg-amber-600 rounded flex items-center justify-center font-bold text-white text-[10px]">
                 Trụ
               </div>
               <div class="relative w-32 h-4 flex items-center">
                 <div id="barrier-arm-in" class="barrier-arm w-28 h-2.5 rounded border border-neutral-700"
-                     style="background: repeating-linear-gradient(45deg, #ef4444, #ef4444 8px, #fff 8px, #fff 16px);"></div>
+                  style="background: repeating-linear-gradient(45deg, #ef4444, #ef4444 8px, #fff 8px, #fff 16px);">
+                </div>
               </div>
             </div>
             <div class="text-right text-[11px] font-mono space-y-1">
@@ -351,14 +373,16 @@
             </div>
           </div>
 
-          <button id="btn-car-in" onclick="carEntryFlow()" class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs shadow-lg transition flex flex-col items-center justify-center">
+          <button id="btn-car-in" onclick="carEntryFlow()"
+            class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs shadow-lg transition flex flex-col items-center justify-center">
             <span>✅ XÁC NHẬN XE VÀO & RA LỆNH PROTEUS</span>
             <span class="text-[10px] opacity-80 font-normal">Gửi ký tự 'I' qua cổng COM ➔ 8051 nâng Barie</span>
           </button>
         </div>
 
         <!-- CỔNG RA (GATE OUT) -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 shadow-lg flex flex-col justify-between">
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 shadow-lg flex flex-col justify-between">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2">
             <span class="text-xs font-bold text-sky-400">🚙 CỔNG RA (GATE OUT)</span>
             <span id="out-gate-status" class="text-[11px] font-mono text-slate-400">Barie Ra: ĐÃ ĐÓNG</span>
@@ -366,12 +390,14 @@
 
           <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
             <div class="flex items-center gap-2">
-              <div class="w-6 h-10 bg-blue-600 rounded flex items-center justify-center font-bold text-white text-[10px]">
+              <div
+                class="w-6 h-10 bg-blue-600 rounded flex items-center justify-center font-bold text-white text-[10px]">
                 Trụ
               </div>
               <div class="relative w-32 h-4 flex items-center">
                 <div id="barrier-arm-out" class="barrier-arm w-28 h-2.5 rounded border border-neutral-700"
-                     style="background: repeating-linear-gradient(45deg, #3b82f6, #3b82f6 8px, #fff 8px, #fff 16px);"></div>
+                  style="background: repeating-linear-gradient(45deg, #3b82f6, #3b82f6 8px, #fff 8px, #fff 16px);">
+                </div>
               </div>
             </div>
             <div class="text-right text-[11px] font-mono space-y-1">
@@ -380,7 +406,8 @@
             </div>
           </div>
 
-          <button id="btn-car-out" onclick="carExitFlow()" class="w-full py-3 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-bold text-xs shadow-lg transition flex flex-col items-center justify-center">
+          <button id="btn-car-out" onclick="carExitFlow()"
+            class="w-full py-3 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-bold text-xs shadow-lg transition flex flex-col items-center justify-center">
             <span>🔍 ĐỐI SOÁT XE RA & RA LỆNH PROTEUS</span>
             <span class="text-[10px] opacity-80 font-normal">Gửi ký tự 'O' qua cổng COM ➔ Thu phí 5.000 VNĐ</span>
           </button>
@@ -404,7 +431,8 @@
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold text-amber-400">📊 CƠ SỞ DỮ LIỆU QUẢN LÝ XE ĐANG GỬI</span>
-          <span id="db-count-badge" class="px-2 py-0.5 rounded text-[10px] bg-slate-800 font-mono text-slate-300">0 xe trong bãi</span>
+          <span id="db-count-badge" class="px-2 py-0.5 rounded text-[10px] bg-slate-800 font-mono text-slate-300">0 xe
+            trong bãi</span>
         </div>
       </div>
 
@@ -422,7 +450,8 @@
           </thead>
           <tbody id="parking-db-tbody" class="divide-y divide-slate-800 text-slate-300">
             <tr>
-              <td colspan="6" class="p-4 text-center text-slate-500 italic">Bãi xe hiện đang trống, chưa có phương tiện nào gửi.</td>
+              <td colspan="6" class="p-4 text-center text-slate-500 italic">Bãi xe hiện đang trống, chưa có phương tiện
+                nào gửi.</td>
             </tr>
           </tbody>
         </table>
@@ -471,15 +500,17 @@
           serialWriter = serialPort.writable.getWriter();
           isSerialConnected = true;
 
-          // Cập nhật giao diện nút bấm
-          document.getElementById('btn-serial-text').innerText = "ĐÃ KẾT NỐI COM (BẤM ĐỂ NGẮT)";
-          document.getElementById('btn-connect-serial').className = "px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition shadow-lg flex items-center gap-2 border border-emerald-400";
+          // Cập nhật giao diện nút bấm nếu có
+          const btnSerialText = document.getElementById('btn-serial-text');
+          const btnConnectSerial = document.getElementById('btn-connect-serial');
+          if (btnSerialText) btnSerialText.innerText = "ĐÃ KẾT NỐI COM (BẤM ĐỂ NGẮT)";
+          if (btnConnectSerial) btnConnectSerial.className = "px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition shadow-lg flex items-center gap-2 border border-emerald-400";
           document.getElementById('serial-status-indicator').innerText = "🟢 COM ONLINE (9600 BAUD)";
           document.getElementById('serial-status-indicator').className = "text-emerald-400 font-bold font-mono animate-pulse";
 
-          addTerminalLog(">> [WEBSERIAL] Da ket noi thanh cong voi cong COM! San sang ra lenh cho Proteus.", "text-emerald-400 font-bold");
-          
-          // Khởi động luồng đọc dữ liệu từ Proteus gửi lên
+          addTerminalLog(">> [WEBSERIAL] Da ket noi thanh cong voi cong COM!", "text-emerald-400 font-bold");
+
+          // Khởi động luồng đọc dữ liệu từ vi điều khiển gửi lên
           readSerialDataLoop();
 
         } catch (err) {
@@ -491,11 +522,13 @@
           if (serialReader) await serialReader.cancel();
           if (serialWriter) await serialWriter.close();
           if (serialPort) await serialPort.close();
-        } catch (e) {}
+        } catch (e) { }
 
         isSerialConnected = false;
-        document.getElementById('btn-serial-text').innerText = "KẾT NỐI PROTEUS (COM2)";
-        document.getElementById('btn-connect-serial').className = "px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition shadow-lg flex items-center gap-2 border border-indigo-400/30";
+        const btnSerialText = document.getElementById('btn-serial-text');
+        const btnConnectSerial = document.getElementById('btn-connect-serial');
+        if (btnSerialText) btnSerialText.innerText = "KẾT NỐI COM";
+        if (btnConnectSerial) btnConnectSerial.className = "px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition shadow-lg flex items-center gap-2 border border-indigo-400/30";
         document.getElementById('serial-status-indicator').innerText = "CHƯA NỐI CỔNG COM";
         document.getElementById('serial-status-indicator').className = "text-amber-400 font-bold font-mono";
         addTerminalLog("[WEBSERIAL] Da ngat ket noi cong COM.", "text-slate-400");
@@ -545,7 +578,7 @@
         gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function addTerminalLog(msg, color = 'text-emerald-400') {
@@ -560,8 +593,8 @@
     // =========================================================================
     // CẤU HÌNH & XỬ LÝ GOOGLE GEMINI VISION AI & TESSERACT OCR
     // =========================================================================
-    const DEFAULT_GEMINI_KEY = (typeof window.CONFIG_GEMINI_KEY !== 'undefined' && window.CONFIG_GEMINI_KEY.length > 20) 
-      ? window.CONFIG_GEMINI_KEY 
+    const DEFAULT_GEMINI_KEY = (typeof window.CONFIG_GEMINI_KEY !== 'undefined' && window.CONFIG_GEMINI_KEY.length > 20)
+      ? window.CONFIG_GEMINI_KEY
       : "";
 
     function isValidGeminiKey(key) {
@@ -911,7 +944,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
       if (active) {
         btnToggle.innerHTML = "🔴 TẮT CAMERA";
         btnToggle.className = "py-2.5 px-3 bg-rose-700 hover:bg-rose-600 active:scale-95 text-white rounded-lg text-xs font-bold transition shadow flex items-center justify-center gap-1.5 border border-rose-500";
-        
+
         btnCapture.classList.remove('hidden');
         btnUpload.classList.add('hidden');
         btnSwitch.classList.remove('hidden');
@@ -920,7 +953,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
       } else {
         btnToggle.innerHTML = "📷 BẬT CAMERA";
         btnToggle.className = "py-2.5 px-3 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white rounded-lg text-xs font-bold transition shadow flex items-center justify-center gap-1.5 border border-indigo-400/30";
-        
+
         btnCapture.classList.add('hidden');
         btnUpload.classList.remove('hidden');
         btnSwitch.classList.add('hidden');
@@ -961,7 +994,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
       originalImageObj.onload = () => {
         const container = document.getElementById('preview-container');
         const guide = document.getElementById('camera-guide-box');
-        
+
         const contRect = container.getBoundingClientRect();
         const guideRect = guide.getBoundingClientRect();
 
@@ -1009,16 +1042,16 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function (e) {
         currentPhotoUrl = e.target.result;
-        
+
         const img = document.getElementById('uploaded-image-preview');
         img.src = currentPhotoUrl;
         img.classList.remove('hidden');
         document.getElementById('camera-placeholder').classList.add('hidden');
 
         originalImageObj = new Image();
-        originalImageObj.onload = function() {
+        originalImageObj.onload = function () {
           scanFullImage();
         };
         originalImageObj.src = currentPhotoUrl;
@@ -1030,7 +1063,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
     function autoDetectPlateRegion(imgObj) {
       const nw = imgObj.naturalWidth;
       const nh = imgObj.naturalHeight;
-      
+
       const sw = 160;
       const sh = 120;
       const sCanvas = document.createElement('canvas');
@@ -1043,7 +1076,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
 
       const grays = new Uint8Array(sw * sh);
       for (let i = 0, j = 0; i < data.length; i += 4, j++) {
-        grays[j] = Math.round(0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2]);
+        grays[j] = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
       }
 
       // Cửa sổ trượt tỉ lệ biển số xe (40% ngang x 36% dọc)
@@ -1065,7 +1098,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
               const g = grays[idx];
               total++;
               if (g > 105) brightCount++;
-              
+
               // Biên độ gradient 2 chiều (ngang + dọc)
               const gx = Math.abs(grays[idx + 1] - grays[idx - 1]);
               const gy = Math.abs(grays[idx + sw] - grays[idx - sw]);
@@ -1075,7 +1108,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
 
           const brightRatio = brightCount / total;
           const edgeRatio = edgeCount / total;
-          
+
           if (brightRatio > 0.15 && edgeRatio > 0.07) {
             const centerDist = Math.abs((x + winW / 2) - sw / 2) / sw;
             const score = (edgeRatio * 2.5 + brightRatio) * (1 - centerDist * 0.3);
@@ -1113,7 +1146,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
 
       // Tự động tìm vị trí tấm biển số có chữ sắc nét nhất trên ảnh
       const detected = autoDetectPlateRegion(originalImageObj);
-      addTerminalLog(`>> [TỰ ĐỘNG DÒ BIỂN SỐ] Đã khoanh vùng biển số: (${Math.round(detected.cropX/nw*100)}%, ${Math.round(detected.cropY/nh*100)}%)`, "text-indigo-300 font-bold");
+      addTerminalLog(`>> [TỰ ĐỘNG DÒ BIỂN SỐ] Đã khoanh vùng biển số: (${Math.round(detected.cropX / nw * 100)}%, ${Math.round(detected.cropY / nh * 100)}%)`, "text-indigo-300 font-bold");
       startRecognitionPipeline(detected.cropX, detected.cropY, detected.cropW, detected.cropH);
     }
 
@@ -1157,7 +1190,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
       const clickPxX = clickRelX * nw;
       const clickPxY = clickRelY * nh;
 
-      addTerminalLog(`👉 [CLICK-TO-CROP] Người dùng bấm chọn biển số: (${Math.round(clickRelX*100)}%, ${Math.round(clickRelY*100)}%)`, "text-amber-300 font-bold");
+      addTerminalLog(`👉 [CLICK-TO-CROP] Người dùng bấm chọn biển số: (${Math.round(clickRelX * 100)}%, ${Math.round(clickRelY * 100)}%)`, "text-amber-300 font-bold");
 
       // Cắt vùng 55% x 55% với tâm Y dịch nhẹ (42%) để khi bấm vào dòng 1 vẫn ôm trọn cả dòng 2
       const cropW = Math.round(nw * 0.55);
@@ -1287,9 +1320,9 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
             const count = (x2 - x1 + 1) * (y2 - y1 + 1);
 
             const sum = integral[(y2 + 1) * (w + 1) + (x2 + 1)]
-                      - integral[y1 * (w + 1) + (x2 + 1)]
-                      - integral[(y2 + 1) * (w + 1) + x1]
-                      + integral[y1 * (w + 1) + x1];
+              - integral[y1 * (w + 1) + (x2 + 1)]
+              - integral[(y2 + 1) * (w + 1) + x1]
+              + integral[y1 * (w + 1) + x1];
 
             const localMean = sum / count;
             const val = grays[yW + x] < (localMean - C) ? 0 : 255;
@@ -1377,7 +1410,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
           const subCanvas = document.createElement('canvas');
           const subCtx = subCanvas.getContext('2d');
           const halfH = Math.round(sh * 0.58);
-          
+
           // Dòng 1: Nửa trên (Mã tỉnh + Seri, ví dụ "54-L1", "59-XB")
           subCanvas.width = 480;
           subCanvas.height = 240;
@@ -1492,7 +1525,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
       // Chuẩn hóa dấu nối phức tạp (như '.-', '.- ', ' - ') thành '-'
       text = text.replace(/[\s]*[.-]+[-–—]+[\s]*/g, '-');
       text = text.replace(/[\s]*[-–—]+[.-]+[\s]*/g, '-');
-      
+
       // Lọc chỉ giữ chữ cái, số, gạch ngang, chấm và khoảng trắng
       text = text.replace(/[^A-Z0-9\s.-]/g, ' ').trim();
 
@@ -1568,7 +1601,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
             const n4Match = t.match(/^([0-9OISZB]{4,5})$/);
             if (n4Match) {
               const rawNum = fixDigits(n4Match[1]);
-              if (rawNum.length === 5) candNum = `${rawNum.slice(0,3)}.${rawNum.slice(3)}`;
+              if (rawNum.length === 5) candNum = `${rawNum.slice(0, 3)}.${rawNum.slice(3)}`;
               else candNum = rawNum;
               continue;
             }
@@ -1692,7 +1725,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
       document.getElementById('camera-placeholder').classList.add('hidden');
 
       originalImageObj = new Image();
-      originalImageObj.onload = function() {
+      originalImageObj.onload = function () {
         addTerminalLog(">> [ẢNH THẬT] Đã nạp ảnh thực tế " + label + ". Đang chạy AI tự động nhận diện...", "text-amber-300 font-bold");
         scanFullImage();
       };
@@ -1753,14 +1786,14 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
 
           box.className = "p-2 rounded-lg border bg-rose-500/15 border-rose-500/80 text-rose-300 font-mono text-center shadow-sm flex flex-col justify-between";
           box.innerHTML = `
-            <div class="text-[10px] font-bold text-rose-400">P${i+1} [ĐÃ ĐỖ]</div>
+            <div class="text-[10px] font-bold text-rose-400">P${i + 1} [ĐÃ ĐỖ]</div>
             <div class="text-[11px] font-black ${badgeColorClass} px-1 rounded my-1 truncate font-mono">${vehicle.plate}</div>
             <div class="text-[9px] opacity-75">${vehicle.ticket}</div>
           `;
         } else {
           box.className = "p-2 rounded-lg border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 font-mono text-center flex flex-col justify-between";
           box.innerHTML = `
-            <div class="text-[10px] font-bold">P${i+1}</div>
+            <div class="text-[10px] font-bold">P${i + 1}</div>
             <div class="text-sm my-1">🅿️</div>
             <div class="text-[9px] text-emerald-500">TRỐNG</div>
           `;
@@ -1782,7 +1815,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
       parkedVehicles.forEach((item) => {
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-800/50 transition";
-        const photoHtml = item.photo 
+        const photoHtml = item.photo
           ? `<img src="${item.photo}" class="w-14 h-9 object-cover rounded border border-slate-700 shadow">`
           : `<div class="w-14 h-9 bg-slate-800 rounded flex items-center justify-center text-[10px] text-slate-400 border border-slate-700">Mẫu</div>`;
 
@@ -1920,7 +1953,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
 
       ir3.innerHTML = 'IR3 Trước: <span class="text-amber-400 font-bold">CÓ XE</span>';
       playBeep(900, 0.1);
-      
+
       const fee = vehicle.color === "blue" ? "0 VNĐ (Công vụ)" : "5.000 VNĐ";
       addTerminalLog(`<< [ĐỐI SOÁT AI] Biển: ${vehicle.plate}`, "text-sky-300 font-bold");
       addTerminalLog(`<< [THU PHÍ] ${fee} | Thu hồi vé ${vehicle.ticket} | Giải phóng ô P${vehicle.slotIndex + 1}`, "text-emerald-300");
@@ -2012,4 +2045,5 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
     }
   </script>
 </body>
+
 </html>
