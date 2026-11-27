@@ -1,113 +1,93 @@
-<circuit version="" rev="2224" stepSize="1000000" stepsPS="1000000" NLsteps="100000" reaStep="1000000" animate="1" >
+<circuit version="1.1.0-SR2" rev="260312" stepSize="1000000" stepsPS="1000000" NLsteps="100000" reaStep="1000000" animate="1" >
 
-<!-- ============================================================== -->
-<!-- 1. VI ĐIỀU KHIỂN AT89C51                                      -->
-<!-- ============================================================== -->
-<item itemtype="MCU" CircId="8051-1" mainComp="false" Show_id="true" Show_Val="false" Pos="0,0" rotation="0" hflip="1" vflip="1" label="AT89C51" idLabPos="12,-16" labelrot="0" valLabPos="0,0" valLabRot="0" Frequency="11.0592 MHz" Program="smart_parking_asm.hex" Auto_Load="true" SerialMon="-1" />
+<item itemtype="MCU" CircId="8051-1" mainComp="false" Show_id="true" Show_Val="false" Pos="0,0" rotation="0" hflip="1" vflip="1" label="AT89C51" idLabPos="12,-16" labelrot="0" valLabPos="0,0" valLabRot="0" Frequency="11.0592 MHz" Program="smart_parking_asm.hex" Auto_Load="true" MainMcu="true" SerialMon="-1" />
 
-<!-- Nguồn 5V cho chân !EA -->
 <item itemtype="Rail" CircId="Rail-EA" mainComp="false" ShowProp="Voltage" Show_id="false" Show_Val="true" Pos="84,56" rotation="90" hflip="1" vflip="1" label="VCC" idLabPos="-5,-10" labelrot="-90" valLabPos="-12,6" valLabRot="-90" Voltage="5 V" />
 
-<!-- Nút Reset vi điều khiển -->
 <item itemtype="Fixed Voltage" CircId="Fixed-RST" mainComp="false" Show_id="true" Show_Val="false" Pos="-120,-140" rotation="0" hflip="1" vflip="1" label="RESET (5V)" idLabPos="-76,-6" labelrot="0" valLabPos="-16,8" valLabRot="0" Voltage="5 V" Out="false" />
 
-<!-- ============================================================== -->
-<!-- 2. BẢNG HIỂN THỊ LCD 16X2 (PORT 2 DATA)                       -->
-<!-- ============================================================== -->
 <item itemtype="Hd44780" CircId="Hd44780-1" mainComp="false" Show_id="true" Show_Val="false" Pos="200,40" rotation="0" hflip="1" vflip="1" label="LCD 16x2 (PORT 2)" idLabPos="40,-86" labelrot="0" valLabPos="0,0" valLabRot="0" Rows="2" Cols="16" />
+
 <item itemtype="Ground" CircId="Ground-LCD" mainComp="false" Show_id="false" Show_Val="false" Pos="224,76" rotation="0" hflip="1" vflip="1" label="GND" idLabPos="-16,8" labelrot="0" valLabPos="0,0" valLabRot="0" />
 
-<!-- ============================================================== -->
-<!-- 3. CÁC THIẾT BỊ ĐẦU RA (PORT 1) - CÁCH NHAU 40PX, CHỮ THẲNG    -->
-<!-- ============================================================== -->
-<!-- LED Xanh: Bãi còn chỗ / Mở cổng vào (P1.0) -->
 <item itemtype="Buffer" CircId="Buffer-Green" mainComp="false" Show_id="false" Show_Val="false" Pos="-120,-80" rotation="-180" hflip="1" vflip="1" label="Buf1" idLabPos="-16,-24" labelrot="0" valLabPos="0,0" valLabRot="0" Input_High_V="2.5 V" Input_Low_V="2.5 V" Input_Imped="1e+14 Ω" Invert_Inputs="false" Out_High_V="5 V" Out_Low_V="0 V" Out_Imped="40 Ω" initHigh="false" Inverted="false" Open_Collector="false" Tristate="false" Tpd_ps="10000 ps" Tr_ps="3000 ps" Tf_ps="4000 ps" />
+
 <item itemtype="Led" CircId="Led-Green" mainComp="false" Show_id="true" Show_Val="false" Pos="-200,-80" rotation="-180" hflip="1" vflip="1" label="LED XANH (CON CHO)" idLabPos="160,5" labelrot="180" valLabPos="0,0" valLabRot="0" Color="Green" Grounded="true" Threshold="2.4 V" MaxCurrent="0.03 A" Resistance="100 Ω" />
 
-<!-- LED Đỏ: Báo bãi đầy - FULL (P1.1) -->
 <item itemtype="Buffer" CircId="Buffer-Red" mainComp="false" Show_id="false" Show_Val="false" Pos="-120,-40" rotation="-180" hflip="1" vflip="1" label="Buf2" idLabPos="-16,-24" labelrot="0" valLabPos="0,0" valLabRot="0" Input_High_V="2.5 V" Input_Low_V="2.5 V" Input_Imped="1e+14 Ω" Invert_Inputs="false" Out_High_V="5 V" Out_Low_V="0 V" Out_Imped="40 Ω" initHigh="false" Inverted="false" Open_Collector="false" Tristate="false" Tpd_ps="10000 ps" Tr_ps="3000 ps" Tf_ps="4000 ps" />
+
 <item itemtype="Led" CircId="Led-Red" mainComp="false" Show_id="true" Show_Val="false" Pos="-200,-40" rotation="-180" hflip="1" vflip="1" label="LED DO (FULL)" idLabPos="145,5" labelrot="180" valLabPos="0,0" valLabRot="0" Color="Red" Grounded="true" Threshold="2.4 V" MaxCurrent="0.03 A" Resistance="100 Ω" />
 
-<!-- Còi Buzzer: Cảnh báo bãi đầy (P1.2) -->
 <item itemtype="Buffer" CircId="Buffer-Buzzer" mainComp="false" Show_id="false" Show_Val="false" Pos="-120,0" rotation="-180" hflip="1" vflip="1" label="Buf3" idLabPos="-16,-24" labelrot="0" valLabPos="0,0" valLabRot="0" Input_High_V="2.5 V" Input_Low_V="2.5 V" Input_Imped="1e+14 Ω" Invert_Inputs="false" Out_High_V="5 V" Out_Low_V="0 V" Out_Imped="40 Ω" initHigh="false" Inverted="false" Open_Collector="false" Tristate="false" Tpd_ps="10000 ps" Tr_ps="3000 ps" Tf_ps="4000 ps" />
+
 <item itemtype="Led" CircId="Led-Buzzer" mainComp="false" Show_id="true" Show_Val="false" Pos="-200,0" rotation="-180" hflip="1" vflip="1" label="COI BUZZER (P1.2)" idLabPos="160,5" labelrot="180" valLabPos="0,0" valLabRot="0" Color="Yellow" Grounded="true" Threshold="2.4 V" MaxCurrent="0.03 A" Resistance="100 Ω" />
 
-<!-- Mô tơ Barie: Nâng cần cho xe qua (P1.3) -->
 <item itemtype="Buffer" CircId="Buffer-Gate" mainComp="false" Show_id="false" Show_Val="false" Pos="-120,40" rotation="-180" hflip="1" vflip="1" label="Buf4" idLabPos="-16,-24" labelrot="0" valLabPos="0,0" valLabRot="0" Input_High_V="2.5 V" Input_Low_V="2.5 V" Input_Imped="1e+14 Ω" Invert_Inputs="false" Out_High_V="5 V" Out_Low_V="0 V" Out_Imped="40 Ω" initHigh="false" Inverted="false" Open_Collector="false" Tristate="false" Tpd_ps="10000 ps" Tr_ps="3000 ps" Tf_ps="4000 ps" />
+
 <item itemtype="Led" CircId="Led-Gate" mainComp="false" Show_id="true" Show_Val="false" Pos="-200,40" rotation="-180" hflip="1" vflip="1" label="BARIE VAO (P1.3)" idLabPos="155,5" labelrot="180" valLabPos="0,0" valLabRot="0" Color="Orange" Grounded="true" Threshold="2.4 V" MaxCurrent="0.03 A" Resistance="100 Ω" />
 
-<!-- ============================================================== -->
-<!-- 4. CẢM BIẾN / NÚT NHẤN ĐẦU VÀO (PORT 3)                       -->
-<!-- ============================================================== -->
-<!-- Nút Xe Vào: IR1 (P3.2) -->
 <item itemtype="Push" CircId="Push-IN" mainComp="false" Show_id="true" Show_Val="false" Pos="-160,100" rotation="0" hflip="1" vflip="1" label="NUT VAO: P3.2 (IR1)" idLabPos="-55,-22" labelrot="0" valLabPos="0,0" valLabRot="0" Norm_Close="false" Poles="1" />
+
 <item itemtype="Ground" CircId="Ground-IN" mainComp="false" Show_id="false" Show_Val="false" Pos="-176,130" rotation="0" hflip="1" vflip="1" label="GND" idLabPos="-16,8" labelrot="0" valLabPos="0,0" valLabRot="0" />
 
-<!-- Nút Xe Ra: IR3 (P3.3) -->
 <item itemtype="Push" CircId="Push-OUT" mainComp="false" Show_id="true" Show_Val="false" Pos="-160,160" rotation="0" hflip="1" vflip="1" label="NUT RA: P3.3 (IR3)" idLabPos="-55,-22" labelrot="0" valLabPos="0,0" valLabRot="0" Norm_Close="false" Poles="1" />
+
 <item itemtype="Ground" CircId="Ground-OUT" mainComp="false" Show_id="false" Show_Val="false" Pos="-176,190" rotation="0" hflip="1" vflip="1" label="GND" idLabPos="-16,8" labelrot="0" valLabPos="0,0" valLabRot="0" />
 
-<!-- ============================================================== -->
-<!-- 5. CỔNG SERIAL NGOÀI & TERMINAL GIÁM SÁT (9600 BAUD)          -->
-<!-- ============================================================== -->
-<item itemtype="SerialPort" CircId="SerialPort-1" mainComp="false" Show_id="true" Show_Val="false" Pos="-60,-220" rotation="0" hflip="1" vflip="1" label="SERIAL PORT (COM / WEB)" idLabPos="-70,-32" labelrot="0" valLabPos="-16,20" valLabRot="0" Auto="true" Port="" Baudrate="9600 _Bauds" DataBits="8 _Bits" StopBits="1 _Bits" SerialMon="true" />
+<item itemtype="SerialPort" CircId="SerialPort-1" mainComp="false" Show_id="true" Show_Val="false" Pos="36,-276" rotation="0" hflip="1" vflip="1" label="SERIAL PORT (COM / WEB)" idLabPos="-4.92714,-56.1011" labelrot="0" valLabPos="-16,20" valLabRot="0" Auto="true" Port="COM1" Baudrate="9600 _Bd" DataBits="8 _bits" StopBits="1 _bits" SerialMon="true" />
 
-<!-- ============================================================== -->
-<!-- 6. KHỐI KẾT NỐI DÂY (ORTHOGONAL WIRING)                        -->
-<!-- ============================================================== -->
-<!-- Nguồn EA vào 5V -->
 <item itemtype="Connector" uid="conn-EA" startpinid="8051-1-PORTEEA" endpinid="Rail-EA-outnod" pointList="56,80,84,80,84,72" />
 
-<!-- Reset MCU -->
 <item itemtype="Connector" uid="conn-RST" startpinid="Fixed-RST-outnod" endpinid="8051-1-RST" pointList="-104,-140,-56,-140,-56,72,-8,72" />
 
-<!-- P1.0 -> Buffer-Green -> Led-Green -->
 <item itemtype="Connector" uid="conn-P10-buf" startpinid="Buffer-Green-in0" endpinid="8051-1-PORT10" pointList="-104,-80,-48,-80,-48,8,-8,8" />
+
 <item itemtype="Connector" uid="conn-buf-LEDG" startpinid="Buffer-Green-out" endpinid="Led-Green-lPin" pointList="-136,-80,-184,-80" />
 
-<!-- P1.1 -> Buffer-Red -> Led-Red -->
 <item itemtype="Connector" uid="conn-P11-buf" startpinid="Buffer-Red-in0" endpinid="8051-1-PORT11" pointList="-104,-40,-40,-40,-40,16,-8,16" />
+
 <item itemtype="Connector" uid="conn-buf-LEDR" startpinid="Buffer-Red-out" endpinid="Led-Red-lPin" pointList="-136,-40,-184,-40" />
 
-<!-- P1.2 -> Buffer-Buzzer -> Led-Buzzer -->
 <item itemtype="Connector" uid="conn-P12-buf" startpinid="Buffer-Buzzer-in0" endpinid="8051-1-PORT12" pointList="-104,0,-32,0,-32,24,-8,24" />
+
 <item itemtype="Connector" uid="conn-buf-Buzz" startpinid="Buffer-Buzzer-out" endpinid="Led-Buzzer-lPin" pointList="-136,0,-184,0" />
 
-<!-- P1.3 -> Buffer-Gate -> Led-Gate -->
 <item itemtype="Connector" uid="conn-P13-buf" startpinid="Buffer-Gate-in0" endpinid="8051-1-PORT13" pointList="-104,40,-24,40,-24,32,-8,32" />
+
 <item itemtype="Connector" uid="conn-buf-Gate" startpinid="Buffer-Gate-out" endpinid="Led-Gate-lPin" pointList="-136,40,-184,40" />
 
-<!-- UART P3.1 (TXD) -> SerialPort pin0 (RX) -->
-<item itemtype="Connector" uid="conn-TXD" startpinid="8051-1-PORT31" endpinid="SerialPort-1-pin0" pointList="-8,88,-16,88,-16,-228,-100,-228" />
+<item itemtype="Connector" uid="conn-RXD" startpinid="SerialPort-1-pin0" endpinid="8051-1-PORT30" pointList="-4,-284,-8,-284,-8,80" />
 
-<!-- UART SerialPort pin1 (TX) -> MCU P3.0 (RXD) -->
-<item itemtype="Connector" uid="conn-RXD" startpinid="SerialPort-1-pin1" endpinid="8051-1-PORT30" pointList="-100,-212,-24,-212,-24,80,-8,80" />
+<item itemtype="Connector" uid="conn-TXD" startpinid="8051-1-PORT31" endpinid="SerialPort-1-pin1" pointList="-8,88,-4,88,-4,-268" />
 
-<!-- Cảm biến Vào P3.2 -->
 <item itemtype="Connector" uid="conn-PushIN-P32" startpinid="Push-IN-switch0pinN" endpinid="8051-1-PORT32" pointList="-144,100,-32,100,-32,96,-8,96" />
+
 <item itemtype="Connector" uid="conn-PushIN-GND" startpinid="Ground-IN-Gnd" endpinid="Push-IN-pinP0" pointList="-176,114,-176,100" />
 
-<!-- Cảm biến Ra P3.3 -->
 <item itemtype="Connector" uid="conn-PushOUT-P33" startpinid="Push-OUT-switch0pinN" endpinid="8051-1-PORT33" pointList="-144,160,-24,160,-24,104,-8,104" />
+
 <item itemtype="Connector" uid="conn-PushOUT-GND" startpinid="Ground-OUT-Gnd" endpinid="Push-OUT-pinP0" pointList="-176,174,-176,160" />
 
-<!-- LCD RW -> Ground -->
 <item itemtype="Connector" uid="conn-LCD-RW" startpinid="Hd44780-1-PinRW" endpinid="Ground-LCD-Gnd" pointList="224,48,224,60" />
 
-<!-- LCD RS -> P3.5 (qua phía dưới MCU) -->
 <item itemtype="Connector" uid="conn-LCD-RS" startpinid="Hd44780-1-PinRS" endpinid="8051-1-PORT35" pointList="216,48,216,184,-64,184,-64,120,-8,120" />
 
-<!-- LCD EN -> P3.6 (qua phía dưới MCU) -->
 <item itemtype="Connector" uid="conn-LCD-EN" startpinid="Hd44780-1-PinEn" endpinid="8051-1-PORT36" pointList="232,48,232,192,-56,192,-56,128,-8,128" />
 
-<!-- LCD 8-Bit Data Bus (P2.0 - P2.7 song song hoàn hảo, không chéo dây) -->
 <item itemtype="Connector" uid="conn-D0" startpinid="Hd44780-1-dataPin0" endpinid="8051-1-PORT20" pointList="240,48,240,160,56,160" />
+
 <item itemtype="Connector" uid="conn-D1" startpinid="Hd44780-1-dataPin1" endpinid="8051-1-PORT21" pointList="248,48,248,152,56,152" />
+
 <item itemtype="Connector" uid="conn-D2" startpinid="Hd44780-1-dataPin2" endpinid="8051-1-PORT22" pointList="256,48,256,144,56,144" />
+
 <item itemtype="Connector" uid="conn-D3" startpinid="Hd44780-1-dataPin3" endpinid="8051-1-PORT23" pointList="264,48,264,136,56,136" />
+
 <item itemtype="Connector" uid="conn-D4" startpinid="Hd44780-1-dataPin4" endpinid="8051-1-PORT24" pointList="272,48,272,128,56,128" />
+
 <item itemtype="Connector" uid="conn-D5" startpinid="Hd44780-1-dataPin5" endpinid="8051-1-PORT25" pointList="280,48,280,120,56,120" />
+
 <item itemtype="Connector" uid="conn-D6" startpinid="Hd44780-1-dataPin6" endpinid="8051-1-PORT26" pointList="288,48,288,112,56,112" />
+
 <item itemtype="Connector" uid="conn-D7" startpinid="Hd44780-1-dataPin7" endpinid="8051-1-PORT27" pointList="296,48,296,104,56,104" />
 
 </circuit>

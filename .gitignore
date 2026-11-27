@@ -1,6 +1,12 @@
+# Python cache
+__pycache__/
+*.pyc
+
 # Báo cáo và tài liệu (không push theo yêu cầu)
 BAO_CAO_DU_AN_THUC_TE.md
 BAO_CAO_NOP_BAI_TAP_LON.md
+Tai_tv3.md
+*.pdf
 .impeccable/
 reports/
 *.docx

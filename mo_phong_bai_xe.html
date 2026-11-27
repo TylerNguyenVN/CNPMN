@@ -113,9 +113,15 @@
 
       <!-- Cửa sổ máy tính quản lý UART Virtual Terminal -->
       <div class="terminal-screen p-4 rounded-xl border-2 border-slate-800 shadow-xl flex flex-col justify-between">
-        <div class="text-xs text-sky-400 font-mono flex justify-between border-b border-slate-800 pb-1 mb-2">
+        <div class="text-xs text-sky-400 font-mono flex items-center justify-between border-b border-slate-800 pb-1 mb-2">
           <span>🖥️ NHẬT KÝ TRUYỀN THÔNG NỐI TIẾP UART (9600 BAUD)</span>
-          <span id="serial-status-indicator" class="text-amber-400 font-bold font-mono">CHƯA NỐI CỔNG COM</span>
+          <div class="flex items-center gap-2">
+            <span id="serial-status-indicator" class="text-amber-400 font-bold font-mono">CHƯA NỐI CỔNG COM</span>
+            <button id="btn-connect-serial" onclick="toggleSerialConnection()" class="px-2.5 py-0.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-[11px] font-bold transition shadow flex items-center gap-1 border border-indigo-400/40 cursor-pointer" title="Bấm để chọn cổng COM ảo kết nối với SimulIDE/Proteus">
+              <span>🔌</span>
+              <span id="btn-serial-text">KẾT NỐI COM</span>
+            </button>
+          </div>
         </div>
         <div id="terminal-content" class="text-xs text-emerald-400 font-mono h-28 overflow-y-auto space-y-1 pr-1">
           <div>[SYSTEM] Hệ thống sẵn sàng vận hành quản lý bãi đỗ xe thông minh AT89C51...</div>
@@ -496,12 +502,12 @@
     let originalImageObj = null;
 
     // =========================================================================
-    // WEBSERIAL API: KẾT NỐI TRỰC TIẾP VỚI PROTEUS (COMPIM) QUA CỔNG COM ẢO
+    // WEBSERIAL API: KẾT NỐI TRỰC TIẾP VỚI SIMULIDE / PROTEUS QUA CỔNG COM ẢO
     // =========================================================================
     let serialPort = null;
     let serialWriter = null;
-    let serialReader = null;
     let isSerialConnected = false;
+    let serialAbortController = null;
 
     async function toggleSerialConnection() {
       if (!("serial" in navigator)) {
@@ -518,38 +524,47 @@
           serialWriter = serialPort.writable.getWriter();
           isSerialConnected = true;
 
-          // Cập nhật giao diện nút bấm nếu có
+          // Cập nhật giao diện nút bấm
           const btnSerialText = document.getElementById('btn-serial-text');
           const btnConnectSerial = document.getElementById('btn-connect-serial');
-          if (btnSerialText) btnSerialText.innerText = "ĐÃ KẾT NỐI COM (BẤM ĐỂ NGẮT)";
-          if (btnConnectSerial) btnConnectSerial.className = "px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition shadow-lg flex items-center gap-2 border border-emerald-400";
+          if (btnSerialText) btnSerialText.innerText = "ĐÃ KẾT NỐI (BẤM ĐỂ NGẮT)";
+          if (btnConnectSerial) btnConnectSerial.className = "px-2.5 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[11px] font-bold transition shadow flex items-center gap-1 border border-emerald-400";
           document.getElementById('serial-status-indicator').innerText = "🟢 COM ONLINE (9600 BAUD)";
           document.getElementById('serial-status-indicator').className = "text-emerald-400 font-bold font-mono animate-pulse";
 
-          addTerminalLog(">> [WEBSERIAL] Da ket noi thanh cong voi cong COM!", "text-emerald-400 font-bold");
+          addTerminalLog(">> [WEBSERIAL] Đã kết nối thành công với cổng COM!", "text-emerald-400 font-bold");
 
           // Khởi động luồng đọc dữ liệu từ vi điều khiển gửi lên
           readSerialDataLoop();
 
         } catch (err) {
-          addTerminalLog(`[WEBSERIAL LOI] Khong the mo cong: ${err.message}`, "text-rose-400");
+          addTerminalLog(`[WEBSERIAL LỖI] Không thể mở cổng: ${err.message}`, "text-rose-400");
         }
       } else {
-        // Ngắt kết nối
+        // Ngắt kết nối sạch sẽ giải phóng handle
         try {
-          if (serialReader) await serialReader.cancel();
-          if (serialWriter) await serialWriter.close();
-          if (serialPort) await serialPort.close();
+          if (serialAbortController) {
+            serialAbortController.abort();
+          }
+          if (serialWriter) {
+            try { await serialWriter.close(); } catch (e) {}
+            try { serialWriter.releaseLock(); } catch (e) {}
+            serialWriter = null;
+          }
+          if (serialPort) {
+            try { await serialPort.close(); } catch (e) {}
+            serialPort = null;
+          }
         } catch (e) { }
 
         isSerialConnected = false;
         const btnSerialText = document.getElementById('btn-serial-text');
         const btnConnectSerial = document.getElementById('btn-connect-serial');
         if (btnSerialText) btnSerialText.innerText = "KẾT NỐI COM";
-        if (btnConnectSerial) btnConnectSerial.className = "px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition shadow-lg flex items-center gap-2 border border-indigo-400/30";
+        if (btnConnectSerial) btnConnectSerial.className = "px-2.5 py-0.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-[11px] font-bold transition shadow flex items-center gap-1 border border-indigo-400/40 cursor-pointer";
         document.getElementById('serial-status-indicator').innerText = "CHƯA NỐI CỔNG COM";
         document.getElementById('serial-status-indicator').className = "text-amber-400 font-bold font-mono";
-        addTerminalLog("[WEBSERIAL] Da ngat ket noi cong COM.", "text-slate-400");
+        addTerminalLog("[WEBSERIAL] Đã ngắt kết nối cổng COM.", "text-slate-400");
       }
     }
 
@@ -592,22 +607,99 @@
       } catch (e) {}
     }
 
-    // Lắng nghe dữ liệu SimulIDE gửi ngược lên Web
+    // Lắng nghe dữ liệu SimulIDE gửi ngược lên Web (chuẩn AbortController chống kẹt handle)
     async function readSerialDataLoop() {
+      if (!serialPort || !serialPort.readable) return;
+      serialAbortController = new AbortController();
       const textDecoder = new TextDecoderStream();
-      const readableStreamClosed = serialPort.readable.pipeTo(textDecoder.writable);
-      serialReader = textDecoder.readable.getReader();
+      const readableStreamClosed = serialPort.readable.pipeTo(textDecoder.writable, { signal: serialAbortController.signal });
+      const reader = textDecoder.readable.getReader();
 
       try {
         while (true) {
-          const { value, done } = await serialReader.read();
+          const { value, done } = await reader.read();
           if (done) break;
           if (value) {
             addTerminalLog(`<< [RX <- SIMULIDE] ${value.trim()}`, "text-emerald-300");
+
+            // TỰ ĐỘNG ĐỒNG BỘ MÀN HÌNH WEB VỚI SIMULIDE:
+            if (value.includes("SLOTS:")) {
+              const m = value.match(/SLOTS:\s*(\d+)/);
+              if (m) {
+                const freeCount = parseInt(m[1]);
+                const line2 = document.getElementById('lcd-line2');
+                if (line2) {
+                  line2.innerText = `SLOTS: ${freeCount < 10 ? '0' + freeCount : freeCount}/10 FREE`;
+                }
+                const ledGreen = document.getElementById('badge-led-green');
+                const ledRed = document.getElementById('badge-led-red');
+                if (freeCount > 0) {
+                  if (ledGreen) {
+                    ledGreen.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold animate-pulse";
+                    ledGreen.innerText = "LED Xanh (P1.0): BẬT (CÒN CHỖ)";
+                  }
+                  if (ledRed) {
+                    ledRed.className = "px-2 py-0.5 rounded bg-slate-900 text-slate-400";
+                    ledRed.innerText = "LED Đỏ (P1.1): TẮT";
+                  }
+                } else {
+                  if (line2) line2.innerText = "STATUS: FULL !!! ";
+                  if (ledGreen) {
+                    ledGreen.className = "px-2 py-0.5 rounded bg-slate-900 text-slate-400";
+                    ledGreen.innerText = "LED Xanh (P1.0): TẮT";
+                  }
+                  if (ledRed) {
+                    ledRed.className = "px-2 py-0.5 rounded bg-rose-600 text-white font-bold animate-pulse";
+                    ledRed.innerText = "LED Đỏ (P1.1): SÁNG (FULL)";
+                  }
+                }
+              }
+            }
+
+            // Mô phỏng Barie vào mở khi SimulIDE phát lệnh
+            if (value.includes("MO BARIE CHO XE")) {
+              const armIn = document.getElementById('barrier-arm-in');
+              const statusIn = document.getElementById('in-gate-status');
+              if (armIn) armIn.style.transform = 'rotate(-80deg)';
+              if (statusIn) {
+                statusIn.innerText = "Barie Vào: ĐANG MỞ (SIMULIDE)";
+                statusIn.className = "text-[11px] font-mono text-emerald-400 font-bold";
+              }
+              playBeep(880, 0.15);
+              setTimeout(() => {
+                if (armIn) armIn.style.transform = 'rotate(0deg)';
+                if (statusIn) {
+                  statusIn.innerText = "Barie Vào: ĐÃ ĐÓNG";
+                  statusIn.className = "text-[11px] font-mono text-slate-400";
+                }
+              }, 2500);
+            }
+
+            // Mô phỏng Barie ra mở khi SimulIDE phát lệnh
+            if (value.includes("MO BARIE RA")) {
+              const armOut = document.getElementById('barrier-arm-out');
+              const statusOut = document.getElementById('out-gate-status');
+              if (armOut) armOut.style.transform = 'rotate(-80deg)';
+              if (statusOut) {
+                statusOut.innerText = "Barie Ra: ĐANG MỞ (SIMULIDE)";
+                statusOut.className = "text-[11px] font-mono text-sky-400 font-bold";
+              }
+              playBeep(950, 0.15);
+              setTimeout(() => {
+                if (armOut) armOut.style.transform = 'rotate(0deg)';
+                if (statusOut) {
+                  statusOut.innerText = "Barie Ra: ĐÃ ĐÓNG";
+                  statusOut.className = "text-[11px] font-mono text-slate-400";
+                }
+              }, 2500);
+            }
           }
         }
       } catch (err) {
-        // Stream closed
+        // Stream aborted on disconnect
+      } finally {
+        try { reader.releaseLock(); } catch (e) {}
+        try { await readableStreamClosed.catch(() => {}); } catch (e) {}
       }
     }
 
