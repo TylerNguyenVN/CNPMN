@@ -2,6 +2,12 @@
 BAO_CAO_DU_AN_THUC_TE.md
 BAO_CAO_NOP_BAI_TAP_LON.md
 .impeccable/
+reports/
+*.docx
+
+# OS metadata
+.DS_Store
+Thumbs.db
 
 # API Keys & Local Secrets
 config.js
@@ -22,3 +28,4 @@ config.js
 *.uvgui*
 MAIN
 SMART_PARKING_PRO
+
