@@ -10,10 +10,10 @@ PORT=8000
 URL="http://localhost:$PORT/mo_phong_bai_xe.html"
 
 echo "======================================================================="
-echo "  🚀 KHỞI ĐỘNG HỆ THỐNG BÃI XE THÔNG MINH (KẾT NỐI CAMERA & PROTEUS 8051)"
+echo "  🚀 KHỞI ĐỘNG HỆ THỐNG BÃI XE THÔNG MINH (KẾT NỐI CAMERA & SIMULIDE 8051)"
 echo "======================================================================="
 echo "📍 Địa chỉ máy chủ: $URL"
-echo "💡 Chạy trên Localhost để cấp đủ quyền Camera & Cổng COM WebSerial!"
+echo "💡 Khởi chạy cầu nối tự động truyền dữ liệu sang SimulIDE khi quét biển số!"
 echo "-----------------------------------------------------------------------"
 
 # Mở Google Chrome (nếu có) hoặc trình duyệt mặc định
@@ -28,5 +28,5 @@ else
   open "$URL"
 fi
 
-echo "🟢 Máy chủ HTTP đang lắng nghe tại cổng $PORT. Nhấn Ctrl+C để dừng."
-python3 -m http.server $PORT
+echo "🟢 Máy chủ và cầu nối SimulIDE đang chạy tại cổng $PORT. Nhấn Ctrl+C để dừng."
+python3 bridge_server.py $PORT

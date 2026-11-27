@@ -237,9 +237,15 @@
             <span class="text-slate-300 font-semibold flex items-center gap-1">
               ✏️ Biển số nhận diện (sửa trực tiếp):
             </span>
-            <span class="text-[10px] px-2 py-0.5 rounded font-mono font-bold" id="plate-type-label">
-              Biển Trắng (Dân sự)
-            </span>
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-1 text-[10px] text-emerald-400 font-mono font-bold cursor-pointer" title="Tự động gửi lệnh sang SimulIDE khi quét xong">
+                <input type="checkbox" id="auto-simul-toggle" checked class="accent-emerald-500 rounded cursor-pointer">
+                <span>⚡ Tự động truyền SimulIDE</span>
+              </label>
+              <span class="text-[10px] px-2 py-0.5 rounded font-mono font-bold" id="plate-type-label">
+                Biển Trắng (Dân sự)
+              </span>
+            </div>
           </div>
 
           <div class="flex gap-2">
@@ -260,6 +266,18 @@
             <button onclick="setPlateColorType('blue')"
               class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">Xanh (Công vụ)</button>
           </div>
+        </div>
+
+        <!-- BANNER TỰ ĐỘNG GỬI LỆNH SANG SIMULIDE KÈM ĐẾM NGƯỢC 1S -->
+        <div id="auto-action-banner"
+          class="hidden bg-slate-900 border-2 border-emerald-500/80 p-2.5 rounded-xl flex items-center justify-between text-xs text-slate-100 shadow-2xl transition-all">
+          <div class="flex items-center gap-2 flex-wrap" id="auto-action-text">
+            <!-- Nội dung đếm ngược -->
+          </div>
+          <button onclick="cancelAutoFlow()"
+            class="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded font-bold text-[11px] shadow transition active:scale-95 whitespace-nowrap border border-rose-400/40">
+            ✕ HỦY LỆNH
+          </button>
         </div>
 
         <!-- CÁC NÚT ĐIỀU KHIỂN CAMERA & TẢI ẢNH -->
@@ -535,20 +553,46 @@
       }
     }
 
-    // Gửi lệnh xuống vi điều khiển AT89C51 trong Proteus
-    async function sendSerialCommand(cmdChar) {
-      if (isSerialConnected && serialWriter) {
+    // Tự động nhắc kết nối Serial nếu chưa kết nối
+    async function promptSerialConnectionIfNeeded() {
+      if (!isSerialConnected && 'serial' in navigator) {
         try {
-          const encoder = new TextEncoder();
-          await serialWriter.write(encoder.encode(cmdChar));
-          addTerminalLog(`>> [TX -> PROTEUS] Da gui lenh: '${cmdChar}' xuong chip AT89C51 qua COMPIM`, "text-cyan-300 font-bold");
-        } catch (err) {
-          addTerminalLog(`[TX LOI] Khong the gui du lieu: ${err.message}`, "text-rose-400");
+          await toggleSerialConnection();
+        } catch (e) {
+          console.log("Serial connection prompt dismissed or not supported", e);
         }
       }
     }
 
-    // Lắng nghe dữ liệu Proteus gửi ngược lên Web
+    // Gửi lệnh xuống vi điều khiển AT89C51 trong SimulIDE
+    async function sendSerialCommand(cmdChar) {
+      let sentWebSerial = false;
+      // 1. Kênh WebSerial (trực tiếp trình duyệt)
+      if (isSerialConnected && serialWriter) {
+        try {
+          const encoder = new TextEncoder();
+          await serialWriter.write(encoder.encode(cmdChar));
+          addTerminalLog(`>> [TX -> SIMULIDE (WebSerial)] Đã truyền lệnh: '${cmdChar}' sang chip AT89C51`, "text-cyan-300 font-bold");
+          sentWebSerial = true;
+        } catch (err) {
+          addTerminalLog(`[TX WebSerial Lỗi] ${err.message}`, "text-rose-400");
+        }
+      }
+
+      // 2. Kênh Local HTTP Bridge Server (hỗ trợ cả Mac/Linux/Windows chạy nền)
+      try {
+        fetch(`/api/cmd?char=${encodeURIComponent(cmdChar)}`)
+          .then(res => res.text())
+          .then(data => {
+            if (data.includes("OK") && !sentWebSerial) {
+              addTerminalLog(`>> [TX -> SIMULIDE (Bridge Server)] Đã truyền lệnh: '${cmdChar}' sang chip AT89C51`, "text-emerald-400 font-bold");
+            }
+          })
+          .catch(() => {});
+      } catch (e) {}
+    }
+
+    // Lắng nghe dữ liệu SimulIDE gửi ngược lên Web
     async function readSerialDataLoop() {
       const textDecoder = new TextDecoderStream();
       const readableStreamClosed = serialPort.readable.pipeTo(textDecoder.writable);
@@ -559,7 +603,7 @@
           const { value, done } = await serialReader.read();
           if (done) break;
           if (value) {
-            addTerminalLog(`<< [RX <- PROTEUS] ${value.trim()}`, "text-emerald-300");
+            addTerminalLog(`<< [RX <- SIMULIDE] ${value.trim()}`, "text-emerald-300");
           }
         }
       } catch (err) {
@@ -964,6 +1008,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
 
     // --- 2. CHỤP HÌNH TỪ CAMERA & CẮT ĐÚNG KHUNG NGẮM ---
     async function captureAndScanCamera() {
+      if (!isSerialConnected) promptSerialConnectionIfNeeded();
       if (!isCameraActive) return;
       const video = document.getElementById('camera-video');
       if (!video || !video.videoWidth) {
@@ -1140,6 +1185,7 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
     }
 
     function scanFullImage() {
+      if (!isSerialConnected) promptSerialConnectionIfNeeded();
       if (!originalImageObj) return;
       const nw = originalImageObj.naturalWidth;
       const nh = originalImageObj.naturalHeight;
@@ -1694,6 +1740,81 @@ Trả về DUY NHẤT một chuỗi JSON thuần túy (RFC 8259), tuyệt đối
       document.getElementById('scan-status-text').innerHTML = `✅ <span class="text-emerald-400 font-bold">${currentPlate}</span> (${info.type} - ${info.prov})`;
       addTerminalLog(`>> [XÁC ĐỊNH BIỂN SỐ] Biển: ${currentPlate} (${typeLabel.innerText})`, "text-emerald-400 font-bold");
       playBeep(1200, 0.2);
+
+      // Kích hoạt luồng tự động thông minh truyền sang SimulIDE kèm đếm ngược 1s
+      triggerAutoFlow(currentPlate, currentPlateColor);
+    }
+
+    let autoSendTimer = null;
+    let autoSendCountdownInterval = null;
+
+    function cancelAutoFlow() {
+      if (autoSendTimer) {
+        clearTimeout(autoSendTimer);
+        autoSendTimer = null;
+      }
+      if (autoSendCountdownInterval) {
+        clearInterval(autoSendCountdownInterval);
+        autoSendCountdownInterval = null;
+      }
+      const banner = document.getElementById('auto-action-banner');
+      if (banner) banner.classList.add('hidden');
+      addTerminalLog(`[TỰ ĐỘNG] Đã HỦY lệnh tự động cho biển số ${currentPlate}.`, "text-amber-400 font-bold");
+    }
+
+    function triggerAutoFlow(plate, colorType) {
+      const toggle = document.getElementById('auto-simul-toggle');
+      if (toggle && !toggle.checked) return;
+
+      if (!plate || plate.length < 4) return;
+
+      cancelAutoFlow();
+
+      const existingIdx = parkedVehicles.findIndex(v => v.plate === plate);
+      const isExit = (existingIdx !== -1);
+      const actionText = isExit ? "XE RA (Cổng Ra)" : "XE VÀO (Cổng Vào)";
+      const cmdChar = isExit ? 'O' : 'I';
+      const badgeColor = isExit ? "bg-sky-500 text-white" : "bg-emerald-500 text-white";
+
+      const banner = document.getElementById('auto-action-banner');
+      const bannerText = document.getElementById('auto-action-text');
+      if (banner && bannerText) {
+        banner.classList.remove('hidden');
+        bannerText.innerHTML = `
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor} animate-pulse">⚡ TỰ ĐỘNG ${actionText}</span>
+            <span class="text-[11px]">Biển <b>${plate}</b> ➔ Gửi '<b>${cmdChar}</b>' về SimulIDE trong <span id="auto-countdown-num" class="text-amber-300 font-black text-sm">1.0s</span></span>
+          </div>
+        `;
+      }
+
+      addTerminalLog(`>> [TỰ ĐỘNG HÓA] Nhận diện ${actionText} cho biển ${plate}. Sẽ truyền '${cmdChar}' về SimulIDE sau 1s...`, "text-cyan-300 font-bold");
+
+      let remainingMs = 1000;
+      autoSendCountdownInterval = setInterval(() => {
+        remainingMs -= 100;
+        const countdownEl = document.getElementById('auto-countdown-num');
+        if (countdownEl && remainingMs > 0) {
+          countdownEl.innerText = (remainingMs / 1000).toFixed(1) + 's';
+        }
+      }, 100);
+
+      autoSendTimer = setTimeout(async () => {
+        if (autoSendCountdownInterval) {
+          clearInterval(autoSendCountdownInterval);
+          autoSendCountdownInterval = null;
+        }
+        if (banner) banner.classList.add('hidden');
+        autoSendTimer = null;
+
+        if (isExit) {
+          addTerminalLog(`>> [TỰ ĐỘNG] Đang thực thi trả xe & truyền lệnh 'O' sang SimulIDE...`, "text-sky-300 font-bold");
+          checkoutVehicle(plate);
+        } else {
+          addTerminalLog(`>> [TỰ ĐỘNG] Đang thực thi nhận xe & truyền lệnh 'I' sang SimulIDE...`, "text-emerald-300 font-bold");
+          carEntryFlow();
+        }
+      }, 1000);
     }
 
     function setPlateColorType(color) {

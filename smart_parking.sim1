@@ -48,9 +48,9 @@
 <item itemtype="Ground" CircId="Ground-OUT" mainComp="false" Show_id="false" Show_Val="false" Pos="-176,190" rotation="0" hflip="1" vflip="1" label="GND" idLabPos="-16,8" labelrot="0" valLabPos="0,0" valLabRot="0" />
 
 <!-- ============================================================== -->
-<!-- 5. TERMINAL TRUYỀN THÔNG UART BẢO VỆ (9600 BAUD)             -->
+<!-- 5. CỔNG SERIAL NGOÀI & TERMINAL GIÁM SÁT (9600 BAUD)          -->
 <!-- ============================================================== -->
-<item itemtype="SerialTerm" CircId="SerialTerm-1" mainComp="false" Show_id="true" Show_Val="false" Pos="-60,-220" rotation="0" hflip="-1" vflip="1" label="MAY TINH BAO VE (UART 9600)" idLabPos="-70,-32" labelrot="0" valLabPos="-16,20" valLabRot="0" Baudrate="9600 _Bauds" DataBits="8 _Bits" StopBits="1 _Bits" SerialMon="true" />
+<item itemtype="SerialPort" CircId="SerialPort-1" mainComp="false" Show_id="true" Show_Val="false" Pos="-60,-220" rotation="0" hflip="1" vflip="1" label="SERIAL PORT (COM / WEB)" idLabPos="-70,-32" labelrot="0" valLabPos="-16,20" valLabRot="0" Auto="true" Port="" Baudrate="9600 _Bauds" DataBits="8 _Bits" StopBits="1 _Bits" SerialMon="true" />
 
 <!-- ============================================================== -->
 <!-- 6. KHỐI KẾT NỐI DÂY (ORTHOGONAL WIRING)                        -->
@@ -77,11 +77,11 @@
 <item itemtype="Connector" uid="conn-P13-buf" startpinid="Buffer-Gate-in0" endpinid="8051-1-PORT13" pointList="-104,40,-24,40,-24,32,-8,32" />
 <item itemtype="Connector" uid="conn-buf-Gate" startpinid="Buffer-Gate-out" endpinid="Led-Gate-lPin" pointList="-136,40,-184,40" />
 
-<!-- UART P3.1 (TXD) -> SerialTerm RX (pin1) -->
-<item itemtype="Connector" uid="conn-TXD" startpinid="8051-1-PORT31" endpinid="SerialTerm-1-pin1" pointList="-8,88,-16,88,-16,-212,-36,-212" />
+<!-- UART P3.1 (TXD) -> SerialPort pin0 (RX) -->
+<item itemtype="Connector" uid="conn-TXD" startpinid="8051-1-PORT31" endpinid="SerialPort-1-pin0" pointList="-8,88,-16,88,-16,-228,-100,-228" />
 
-<!-- UART P3.0 (RXD) -> SerialTerm TX (pin0) -->
-<item itemtype="Connector" uid="conn-RXD" startpinid="8051-1-PORT30" endpinid="SerialTerm-1-pin0" pointList="-8,80,-24,80,-24,-228,-36,-228" />
+<!-- UART SerialPort pin1 (TX) -> MCU P3.0 (RXD) -->
+<item itemtype="Connector" uid="conn-RXD" startpinid="SerialPort-1-pin1" endpinid="8051-1-PORT30" pointList="-100,-212,-24,-212,-24,80,-8,80" />
 
 <!-- Cảm biến Vào P3.2 -->
 <item itemtype="Connector" uid="conn-PushIN-P32" startpinid="Push-IN-switch0pinN" endpinid="8051-1-PORT32" pointList="-144,100,-32,100,-32,96,-8,96" />
